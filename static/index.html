@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Spam Detector AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 550px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #222;
+        }
+
+        p {
+            text-align: center;
+            color: #666;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            resize: vertical;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .spam {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .ham {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .error {
+            background: #fef3c7;
+            color: #92400e;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Spam Detector AI</h1>
+
+        <p>Enter a message to check whether it is Spam or Ham.</p>
+
+        <textarea
+            id="message"
+            placeholder="Enter your message here..."
+        ></textarea>
+
+        <button id="detectButton" onclick="detectSpam()">
+            Detect Message
+        </button>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script>
+
+        async function detectSpam() {
+
+            const message = document.getElementById("message").value.trim();
+            const resultDiv = document.getElementById("result");
+            const button = document.getElementById("detectButton");
+
+            if (!message) {
+                resultDiv.style.display = "block";
+                resultDiv.className = "error";
+                resultDiv.textContent = "Please enter a message.";
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Analyzing...";
+
+            try {
+
+                const response = await fetch("/predict", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        message: message
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Something went wrong.");
+                }
+
+                resultDiv.style.display = "block";
+
+                resultDiv.className =
+                    data.prediction === "Spam" ? "spam" : "ham";
+
+                resultDiv.textContent =
+                    "Prediction: " + data.prediction;
+
+            } catch (error) {
+
+                resultDiv.style.display = "block";
+                resultDiv.className = "error";
+                resultDiv.textContent = error.message;
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "Detect Message";
+
+            }
+        }
+
+    </script>
+
+</body>
+</html>
